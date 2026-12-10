@@ -6,7 +6,7 @@ export type WeatherData = {
   icon: string;
 };
 
-type Coordinates = {
+export type Coordinates = {
   latitude: number;
   longitude: number;
 };
@@ -20,12 +20,6 @@ type CurrentWeather = {
 
 type OpenMeteoResponse = {
   current: CurrentWeather;
-};
-
-const CITY_COORDINATES: Record<string, Coordinates> = {
-  İstanbul: { latitude: 41.0082, longitude: 28.9784 },
-  İzmir: { latitude: 38.4237, longitude: 27.1428 },
-  Mardin: { latitude: 37.3212, longitude: 40.7245 },
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -60,12 +54,7 @@ function getCondition(code: number): { condition: string; icon: string } {
   return { condition: 'Değişken hava', icon: '🌤️' };
 }
 
-export async function fetchCityWeather(cityName: string): Promise<WeatherData> {
-  const coordinates = CITY_COORDINATES[cityName];
-  if (!coordinates) {
-    throw new Error('Bu şehir için hava durumu bilgisi bulunamadı.');
-  }
-
+export async function fetchCityWeather(coordinates: Coordinates): Promise<WeatherData> {
   const query = new URLSearchParams({
     latitude: String(coordinates.latitude),
     longitude: String(coordinates.longitude),

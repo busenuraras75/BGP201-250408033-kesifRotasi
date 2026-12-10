@@ -5,7 +5,7 @@ import type { Place } from '../types';
 
 export type RootStackParamList = {
   MainTabs: undefined;
-  Places: { cityName: string };
+  Places: { cityName: string; latitude: number; longitude: number };
   PlaceDetail: Place;
   AddPlace: undefined;
 };

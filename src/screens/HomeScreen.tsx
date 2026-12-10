@@ -1,36 +1,58 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { TabAndStackScreenProps } from '../navigation/types';
 import { COLORS, FONT_SIZE } from '../constants/theme';
 import WeatherCard from '../components/WeatherCard';
+import { searchCities, type City } from '../services/citySearch';
 
 type Props = TabAndStackScreenProps<'Explore'>;
 
-type CityIdea = {
-  name: string;
-  description: string;
-  icon: string;
-  color: string;
-};
-
-const CITY_IDEAS: CityIdea[] = [
-  { name: 'İstanbul', description: 'Tarih, kıyı ve ara sokaklar', icon: '🏛️', color: COLORS.mint },
-  { name: 'İzmir', description: 'Sahil boyunca küçük molalar', icon: '🌊', color: COLORS.peach },
-  { name: 'Mardin', description: 'Taş sokaklar, eski hikâyeler', icon: '🏘️', color: COLORS.lavender },
+const FEATURED_CITIES: City[] = [
+  { id: 745044, name: 'İstanbul', country: 'Türkiye', latitude: 41.0082, longitude: 28.9784 },
+  { id: 311046, name: 'İzmir', country: 'Türkiye', latitude: 38.4237, longitude: 27.1428 },
+  { id: 304183, name: 'Mardin', country: 'Türkiye', latitude: 37.3212, longitude: 40.7245 },
 ];
 
+const CITY_COLORS = [COLORS.mint, COLORS.peach, COLORS.lavender];
+const CITY_ICONS = ['🏛️', '🌊', '🏘️'];
+
 export default function HomeScreen({ navigation }: Props) {
-  const [selectedCity, setSelectedCity] = useState<CityIdea>(CITY_IDEAS[0]!);
+  const [selectedCity, setSelectedCity] = useState<City>(FEATURED_CITIES[0]!);
   const [citySearch, setCitySearch] = useState('');
-  const visibleCities = useMemo(
-    () => CITY_IDEAS.filter((city) => city.name.toLowerCase().includes(citySearch.trim().toLowerCase())),
-    [citySearch],
-  );
+  const [visibleCities, setVisibleCities] = useState<City[]>(FEATURED_CITIES);
+  const [isSearchingCities, setIsSearchingCities] = useState(false);
+  const [citySearchError, setCitySearchError] = useState(false);
+
+  useEffect(() => {
+    const term = citySearch.trim();
+    let isActive = true;
+    if (term.length < 2) {
+      setVisibleCities(FEATURED_CITIES);
+      setIsSearchingCities(false);
+      setCitySearchError(false);
+      return () => { isActive = false; };
+    }
+
+    setVisibleCities([]);
+    setIsSearchingCities(true);
+    setCitySearchError(false);
+    const timer = setTimeout(() => {
+      searchCities(term)
+        .then((cities) => { if (isActive) setVisibleCities(cities); })
+        .catch(() => { if (isActive) setCitySearchError(true); })
+        .finally(() => { if (isActive) setIsSearchingCities(false); });
+    }, 400);
+
+    return () => {
+      isActive = false;
+      clearTimeout(timer);
+    };
+  }, [citySearch]);
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="dark" backgroundColor={COLORS.background} />
+      <StatusBar style="dark" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View style={styles.brandMark}><Text style={styles.brandMarkText}>↗</Text></View>
@@ -78,17 +100,23 @@ export default function HomeScreen({ navigation }: Props) {
             <Text style={styles.sectionSubtitle}>Önce nereye gideceğine karar ver</Text>
           </View>
           <Pressable
-            onPress={() => navigation.navigate('Places', { cityName: selectedCity.name })}
+            onPress={() => navigation.navigate('Places', {
+              cityName: selectedCity.name,
+              latitude: selectedCity.latitude,
+              longitude: selectedCity.longitude,
+            })}
             accessibilityRole="button"
           >
             <Text style={styles.sectionLink}>Yerleri gör ↗</Text>
           </Pressable>
         </View>
 
-        {visibleCities.length > 0 ? (
+        {isSearchingCities ? (
+          <View style={styles.searchStatus}><ActivityIndicator color={COLORS.primary} /><Text style={styles.searchStatusText}>Şehir aranıyor…</Text></View>
+        ) : visibleCities.length > 0 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cityList}>
             {visibleCities.map((city, index) => {
-              const isSelected = selectedCity.name === city.name;
+              const isSelected = selectedCity.id === city.id;
               return (
                 <Pressable
                   key={city.name}
@@ -98,7 +126,7 @@ export default function HomeScreen({ navigation }: Props) {
                   style={[
                     styles.cityCard,
                     {
-                      backgroundColor: city.color,
+                      backgroundColor: CITY_COLORS[index % CITY_COLORS.length]!,
                       borderColor: isSelected ? COLORS.primary : 'transparent',
                       borderWidth: isSelected ? 1.5 : 0,
                     },
@@ -106,21 +134,24 @@ export default function HomeScreen({ navigation }: Props) {
                 >
                   <View style={styles.cityCardTop}>
                     <Text style={styles.cityNumber}>0{index + 1}</Text>
-                    <View style={styles.cityIconCircle}><Text style={styles.cityIcon}>{city.icon}</Text></View>
+                    <View style={styles.cityIconCircle}><Text style={styles.cityIcon}>{CITY_ICONS[index % CITY_ICONS.length]!}</Text></View>
                   </View>
                   <View>
                     <Text style={styles.cityName}>{city.name}</Text>
-                    <Text style={styles.cityDescription}>{city.description}</Text>
+                    <Text style={styles.cityDescription}>{[city.admin1, city.country].filter(Boolean).join(' · ')}</Text>
                   </View>
                 </Pressable>
               );
             })}
           </ScrollView>
         ) : (
-          <Text style={styles.noCity}>Bu isimde bir şehir önerisi bulamadım.</Text>
+          <Text style={styles.noCity}>{citySearchError ? 'Şehirler yüklenemedi. İnternet bağlantını kontrol edip yeniden ara.' : 'Bu aramayla eşleşen şehir bulunamadı.'}</Text>
         )}
 
-        <WeatherCard cityName={selectedCity.name} />
+        <WeatherCard
+          cityName={selectedCity.name}
+          coordinates={{ latitude: selectedCity.latitude, longitude: selectedCity.longitude }}
+        />
         <Text style={styles.footerNote}>Kendi rotanı kur; güzel şeyler yolda karşına çıkar.</Text>
       </ScrollView>
     </View>
@@ -167,5 +198,7 @@ const styles = StyleSheet.create({
   cityName: { color: COLORS.text, fontSize: FONT_SIZE.subtitle, fontWeight: '800' },
   cityDescription: { maxWidth: 175, marginTop: 4, color: COLORS.muted, fontSize: FONT_SIZE.small },
   noCity: { paddingVertical: 22, color: COLORS.muted, fontSize: FONT_SIZE.body },
+  searchStatus: { minHeight: 80, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  searchStatusText: { color: COLORS.muted, fontSize: FONT_SIZE.body },
   footerNote: { marginTop: 20, color: COLORS.muted, fontSize: FONT_SIZE.small, fontStyle: 'italic', textAlign: 'center' },
 });

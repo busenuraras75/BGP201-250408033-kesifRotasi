@@ -3,12 +3,14 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'r
 import { COLORS, FONT_SIZE } from '../constants/theme';
 import { fetchCityWeather } from '../services/weatherApi';
 import type { WeatherData } from '../services/weatherApi';
+import type { Coordinates } from '../services/weatherApi';
 
 type Props = {
   cityName: string;
+  coordinates: Coordinates;
 };
 
-export default function WeatherCard({ cityName }: Props) {
+export default function WeatherCard({ cityName, coordinates }: Props) {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -20,7 +22,7 @@ export default function WeatherCard({ cityName }: Props) {
     setHasError(false);
     setWeather(null);
 
-    fetchCityWeather(cityName)
+    fetchCityWeather(coordinates)
       .then((data) => {
         if (isActive) setWeather(data);
       })
@@ -34,7 +36,7 @@ export default function WeatherCard({ cityName }: Props) {
     return () => {
       isActive = false;
     };
-  }, [cityName, retryCount]);
+  }, [cityName, coordinates.latitude, coordinates.longitude, retryCount]);
 
   function openAttribution() {
     void Linking.openURL('https://open-meteo.com/en/licence').catch(() => undefined);
