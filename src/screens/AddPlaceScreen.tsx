@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import type { ElementRef } from 'react';
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { COLORS, FONT_SIZE } from '../constants/theme';
 import { useSavedPlaces } from '../context/SavedPlacesContext';
@@ -18,6 +19,8 @@ const CATEGORY_ICONS: Record<string, string> = {
 };
 
 export default function AddPlaceScreen({ navigation }: Props) {
+  const nameInputRef = useRef<ElementRef<typeof TextInput>>(null);
+  const cityInputRef = useRef<ElementRef<typeof TextInput>>(null);
   const [name, setName] = useState('');
   const [cityName, setCityName] = useState('');
   const [category, setCategory] = useState('');
@@ -28,7 +31,13 @@ export default function AddPlaceScreen({ navigation }: Props) {
   function handleSubmit() {
     const nextErrors = validatePlaceForm({ name, cityName, category });
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      if (nextErrors.name) nameInputRef.current?.focus();
+      else if (nextErrors.cityName) cityInputRef.current?.focus();
+      return;
+    }
+
+    Keyboard.dismiss();
 
     const newPlace: Place = {
       id: `custom-${Date.now()}`,
@@ -46,18 +55,32 @@ export default function AddPlaceScreen({ navigation }: Props) {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
+    >
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
       <Text style={styles.intro}>Kendi gezi listene yeni bir yer ekle.</Text>
 
       <View style={styles.field}>
         <Text style={styles.label}>Yer adı *</Text>
         <TextInput
+          ref={nameInputRef}
           value={name}
-          onChangeText={(value) => setName(value)}
+          onChangeText={(value) => {
+            setName(value);
+            if (errors.name) setErrors((current) => ({ ...current, name: undefined }));
+          }}
           placeholder="Örnek: Saat Kulesi"
           placeholderTextColor={COLORS.muted}
           style={[styles.input, errors.name ? styles.inputError : null]}
           maxLength={60}
+          accessibilityLabel="Yer adı"
+          accessibilityHint={errors.name}
+          autoCapitalize="words"
+          returnKeyType="next"
+          onSubmitEditing={() => cityInputRef.current?.focus()}
         />
         {errors.name ? <Text style={styles.error}>{errors.name}</Text> : null}
       </View>
@@ -65,12 +88,21 @@ export default function AddPlaceScreen({ navigation }: Props) {
       <View style={styles.field}>
         <Text style={styles.label}>Şehir *</Text>
         <TextInput
+          ref={cityInputRef}
           value={cityName}
-          onChangeText={(value) => setCityName(value)}
+          onChangeText={(value) => {
+            setCityName(value);
+            if (errors.cityName) setErrors((current) => ({ ...current, cityName: undefined }));
+          }}
           placeholder="Örnek: İzmir"
           placeholderTextColor={COLORS.muted}
           style={[styles.input, errors.cityName ? styles.inputError : null]}
           maxLength={40}
+          accessibilityLabel="Şehir"
+          accessibilityHint={errors.cityName}
+          autoCapitalize="words"
+          returnKeyType="done"
+          onSubmitEditing={Keyboard.dismiss}
         />
         {errors.cityName ? <Text style={styles.error}>{errors.cityName}</Text> : null}
       </View>
@@ -93,7 +125,7 @@ export default function AddPlaceScreen({ navigation }: Props) {
             );
           })}
         </View>
-        {errors.category ? <Text style={styles.error}>{errors.category}</Text> : null}
+        {errors.category ? <Text style={styles.error} accessibilityLiveRegion="polite">{errors.category}</Text> : null}
       </View>
 
       <View style={styles.field}>
@@ -115,11 +147,13 @@ export default function AddPlaceScreen({ navigation }: Props) {
       </Pressable>
       <Text style={styles.requiredHint}>* Doldurulması gereken alanlar</Text>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
+  scroll: { flex: 1 },
   content: { padding: 22, paddingBottom: 40 },
   intro: { marginBottom: 20, color: COLORS.muted, fontSize: FONT_SIZE.body, lineHeight: 22 },
   field: { marginBottom: 18 },
