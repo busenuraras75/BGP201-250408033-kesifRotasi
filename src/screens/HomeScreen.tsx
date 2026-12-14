@@ -87,7 +87,7 @@ export default function HomeScreen({ navigation }: Props) {
           <TextInput
             value={citySearch}
             onChangeText={setCitySearch}
-            placeholder="Şehir ara"
+            placeholder="Şehir veya ilçe ara"
             placeholderTextColor={COLORS.muted}
             style={styles.searchInput}
             accessibilityLabel="Şehir ara"

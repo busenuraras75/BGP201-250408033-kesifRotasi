@@ -36,7 +36,7 @@ function readCity(value: unknown): City | null {
 export async function searchCities(searchText: string): Promise<City[]> {
   const query = new URLSearchParams({
     name: searchText.trim(),
-    count: '10',
+    count: '100',
     language: 'tr',
     countryCode: 'TR',
   });
