@@ -9,9 +9,9 @@ import { searchCities, type City } from '../services/citySearch';
 type Props = TabAndStackScreenProps<'Explore'>;
 
 const FEATURED_CITIES: City[] = [
-  { id: 745044, name: 'İstanbul', country: 'Türkiye', latitude: 41.0082, longitude: 28.9784 },
-  { id: 311046, name: 'İzmir', country: 'Türkiye', latitude: 38.4237, longitude: 27.1428 },
-  { id: 304183, name: 'Mardin', country: 'Türkiye', latitude: 37.3212, longitude: 40.7245 },
+  { id: 745044, name: 'İstanbul', country: 'Türkiye', countryCode: 'TR', latitude: 41.0082, longitude: 28.9784 },
+  { id: 311046, name: 'İzmir', country: 'Türkiye', countryCode: 'TR', latitude: 38.4237, longitude: 27.1428 },
+  { id: 304183, name: 'Mardin', country: 'Türkiye', countryCode: 'TR', latitude: 37.3212, longitude: 40.7245 },
 ];
 
 const CITY_COLORS = [COLORS.mint, COLORS.peach, COLORS.lavender];
