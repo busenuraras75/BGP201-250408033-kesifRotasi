@@ -6,4 +6,5 @@ export type Place = {
   summary: string;
   description: string;
   icon: string;
+  completed?: boolean;
 };

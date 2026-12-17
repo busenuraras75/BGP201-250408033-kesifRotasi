@@ -4,6 +4,7 @@ import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView,
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { COLORS, FONT_SIZE } from '../constants/theme';
 import { useSavedPlaces } from '../context/SavedPlacesContext';
+import { useAuth } from '../context/AuthContext';
 import type { RootStackParamList } from '../navigation/types';
 import type { Place } from '../types';
 import { validatePlaceForm } from '../utils/validation';
@@ -27,8 +28,9 @@ export default function AddPlaceScreen({ navigation }: Props) {
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<PlaceFormErrors>({});
   const { addPlannedPlace } = useSavedPlaces();
+  const { user, isConfigured } = useAuth();
 
-  function handleSubmit() {
+  async function handleSubmit() {
     const nextErrors = validatePlaceForm({ name, cityName, category });
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -49,9 +51,18 @@ export default function AddPlaceScreen({ navigation }: Props) {
       icon: CATEGORY_ICONS[category] ?? '📍',
     };
 
-    addPlannedPlace(newPlace);
-    Alert.alert('Gezi planına eklendi', `${newPlace.name}, plan listene eklendi.`);
-    navigation.goBack();
+    if (isConfigured && !user) {
+      Alert.alert('Giriş gerekli', 'Gezi planına kaydetmek için Profil sekmesinden giriş yapmalısın.');
+      return;
+    }
+
+    try {
+      await addPlannedPlace(newPlace);
+      Alert.alert('Gezi planına eklendi', `${newPlace.name}, plan listene eklendi.`);
+      navigation.goBack();
+    } catch {
+      Alert.alert('Kayıt başarısız', 'Yer Firestore’a kaydedilemedi. İnternet bağlantını kontrol edip tekrar dene.');
+    }
   }
 
   return (
