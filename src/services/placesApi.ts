@@ -7,6 +7,21 @@ type OsmElement = {
   center?: { lat: number; lon: number };
 };
 
+const DEMO_PLACE_TEMPLATES = [
+  ['Tarihi Çarşı', 'Tarih', 'Şehrin yerel hikâyesini keşfedebileceğin canlı bir durak.'],
+  ['Şehir Tarihi Kalesi', 'Tarih', 'Şehri yukarıdan izleyebileceğin tarihî bir rota.'],
+  ['Arkeoloji Alanı', 'Tarih', 'Bölgenin geçmişinden izler taşıyan keşif noktası.'],
+  ['Kent Müzesi', 'Müze', 'Şehrin kültürünü ve günlük yaşamını anlatan müze.'],
+  ['Yerel Kültür Müzesi', 'Müze', 'Yerel sanat, el işi ve gelenekleri bir araya getiren müze.'],
+  ['Sanat Galerisi', 'Müze', 'Dönemsel sergileriyle sakin bir kültür molası.'],
+  ['Yöresel Lezzetler Evi', 'Yemek', 'Şehrin sevilen yerel tatlarını deneyebileceğin restoran.'],
+  ['Merkez Kahve Durağı', 'Yemek', 'Kısa bir mola ve kahve için keyifli bir durak.'],
+  ['Geleneksel Mutfağı', 'Yemek', 'Bölge mutfağından günlük ve geleneksel seçenekler.'],
+  ['Şehir Seyir Tepesi', 'Doğa', 'Gün batımını izlemek için manzaralı bir açık hava noktası.'],
+  ['Kent Parkı', 'Doğa', 'Yürüyüş ve dinlenme için yeşil bir şehir alanı.'],
+  ['Doğa Yürüyüş Rotası', 'Doğa', 'Kısa bir yürüyüşle çevreyi keşfedebileceğin rota.'],
+] as const;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -43,6 +58,18 @@ function toPlace(element: OsmElement, cityName: string): Place | null {
     description: descriptions[category]!,
     icon: icons[category]!,
   };
+}
+
+export function getDemoPlaces(cityName: string): Place[] {
+  return DEMO_PLACE_TEMPLATES.map(([name, category, description], index) => ({
+    id: `demo-${cityName.toLocaleLowerCase('tr-TR').replace(/[^a-z0-9ğüşöçıİĞÜŞÖÇ]+/gi, '-')}-${index}`,
+    name: `${cityName} ${name}`,
+    cityName,
+    category,
+    summary: 'Demo içerik · API bağlantısı yeniden kurulunca gerçek yerler gösterilir.',
+    description,
+    icon: category === 'Tarih' ? '🏛️' : category === 'Müze' ? '🖼️' : category === 'Yemek' ? '🍽️' : '🌿',
+  }));
 }
 
 export async function fetchCityPlaces(latitude: number, longitude: number, cityName: string): Promise<Place[]> {

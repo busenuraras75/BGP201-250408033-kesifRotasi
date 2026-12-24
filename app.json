@@ -6,6 +6,16 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Keşif Rotası, ziyaret fotoğraflarını göstermek için fotoğraflarına erişmek istiyor.",
+          "cameraPermission": "Keşif Rotası, ziyaret fotoğrafı çekebilmek için kamerana erişmek istiyor.",
+          "microphonePermission": false
+        }
+      ]
+    ],
     "ios": {
       "supportsTablet": true
     },

@@ -119,7 +119,7 @@ export default function HomeScreen({ navigation }: Props) {
               const isSelected = selectedCity.id === city.id;
               return (
                 <Pressable
-                  key={city.name}
+                  key={`${city.id}-${city.latitude}-${city.longitude}-${index}`}
                   onPress={() => setSelectedCity(city)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}

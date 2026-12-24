@@ -13,7 +13,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { COLORS, FONT_SIZE } from '../constants/theme';
 import type { RootStackParamList } from '../navigation/types';
 import type { Place } from '../types';
-import { fetchCityPlaces } from '../services/placesApi';
+import { fetchCityPlaces, getDemoPlaces } from '../services/placesApi';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Places'>;
 type PlaceSection = { title: string; data: Place[] };
@@ -25,16 +25,30 @@ export default function PlacesScreen({ navigation, route }: Props) {
   const [places, setPlaces] = useState<Place[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [isDemoData, setIsDemoData] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let isActive = true;
     setIsLoading(true);
     setHasError(false);
+    setIsDemoData(false);
     setPlaces([]);
     fetchCityPlaces(route.params.latitude, route.params.longitude, route.params.cityName)
-      .then((data) => { if (isActive) setPlaces(data); })
-      .catch(() => { if (isActive) setHasError(true); })
+      .then((data) => {
+        if (!isActive) return;
+        if (data.length === 0) {
+          setPlaces(getDemoPlaces(route.params.cityName));
+          setIsDemoData(true);
+        } else {
+          setPlaces(data);
+        }
+      })
+      .catch(() => {
+        if (!isActive) return;
+        setPlaces(getDemoPlaces(route.params.cityName));
+        setIsDemoData(true);
+      })
       .finally(() => { if (isActive) setIsLoading(false); });
     return () => { isActive = false; };
   }, [route.params.cityName, route.params.latitude, route.params.longitude, retryCount]);
@@ -91,6 +105,7 @@ export default function PlacesScreen({ navigation, route }: Props) {
             })}
           </View>
           <Text style={styles.resultCount}>{isLoading ? 'Yerler yükleniyor…' : `${visibleCount} yer bulundu`}</Text>
+          {isDemoData ? <Text style={styles.demoNotice}>Bağlantı beklenirken demo yerleri gösteriliyor.</Text> : null}
           {isLoading ? <View style={styles.statusBox}><ActivityIndicator color={COLORS.primary} /><Text style={styles.statusText}>Yakındaki yerler aranıyor…</Text></View> : null}
           {hasError ? (
             <View style={styles.emptyBox}>
@@ -142,6 +157,7 @@ const styles = StyleSheet.create({
   categoryText: { color: COLORS.muted, fontSize: FONT_SIZE.small, fontWeight: '600' },
   categoryTextSelected: { color: COLORS.surface },
   resultCount: { marginTop: 22, marginBottom: 10, color: COLORS.text, fontSize: FONT_SIZE.subtitle, fontWeight: '800' },
+  demoNotice: { marginBottom: 10, color: COLORS.primaryDark, fontSize: FONT_SIZE.small, lineHeight: 18 },
   sectionHeading: { marginTop: 9, marginBottom: 10, color: COLORS.primaryDark, fontSize: FONT_SIZE.subtitle, fontWeight: '800' },
   sectionCount: { color: COLORS.muted, fontSize: FONT_SIZE.small, fontWeight: '500' },
   statusBox: { minHeight: 90, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
