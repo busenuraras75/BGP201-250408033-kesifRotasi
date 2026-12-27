@@ -26,6 +26,20 @@ const COPY = {
   emptyHint: '\u0130lk ke\u015fif foto\u011fraf\u0131n\u0131 veya videonu payla\u015f.',
 } as const;
 
+function getPublishErrorMessage(error: unknown) {
+  const code = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : '';
+  const message = error instanceof Error ? error.message : '';
+
+  if (code === 'storage/unauthorized') return 'Firebase Storage y\u00fcklemeye izin vermedi. Storage Rules ayarlar\u0131n\u0131 kontrol et.';
+  if (code === 'storage/unauthenticated') return 'Oturumun sona ermi\u015f. Profil sekmesinden tekrar giri\u015f yap.';
+  if (code === 'storage/bucket-not-found') return 'Firebase Storage bucket bulunamad\u0131. Bucket ayar\u0131n\u0131 kontrol et.';
+  if (code === 'storage/quota-exceeded') return 'Firebase Storage kotas\u0131 dolu. Firebase Console\u2019daki plan ve kotay\u0131 kontrol et.';
+  if (code === 'permission-denied') return 'Medya y\u00fcklendi ama Firestore payla\u015f\u0131ma izin vermedi. Firestore Rules ayarlar\u0131n\u0131 kontrol et.';
+  if (message.includes('100 MB')) return 'Se\u00e7ti\u011fin medya 100 MB\u2019tan k\u00fc\u00e7\u00fck olmal\u0131.';
+  if (code) return `Payla\u015f\u0131m tamamlanamad\u0131 (${code}). Firebase ayarlar\u0131n\u0131 kontrol et.`;
+  return COPY.uploadErrorMessage;
+}
+
 function FeedVideo({ uri }: { uri: string }) {
   const player = useVideoPlayer(uri, (instance) => { instance.loop = false; });
   return <VideoView player={player} style={styles.media} contentFit="cover" nativeControls />;
@@ -64,8 +78,8 @@ export default function FeedScreen() {
       await createSocialPost({ uri: asset.uri, mimeType: asset.mimeType ?? '', mediaType, caption, userId: user.uid, authorName: user.displayName?.trim() || user.email?.split('@')[0] || 'Gezgin' });
       setAsset(null);
       setCaption('');
-    } catch {
-      Alert.alert(COPY.uploadErrorTitle, COPY.uploadErrorMessage);
+    } catch (error) {
+      Alert.alert(COPY.uploadErrorTitle, getPublishErrorMessage(error));
     } finally {
       setSubmitting(false);
     }
