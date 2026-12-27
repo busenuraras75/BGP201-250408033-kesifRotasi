@@ -6,6 +6,7 @@ import type { Place } from '../types';
 export type RootStackParamList = {
   MainTabs: undefined;
   Places: { cityName: string; latitude: number; longitude: number };
+  ProvinceDirectory: undefined;
   PlaceDetail: Place;
   AddPlace: undefined;
 };
@@ -14,6 +15,7 @@ export type TabParamList = {
   Explore: undefined;
   TripPlan: undefined;
   Favorites: undefined;
+  Feed: undefined;
   Profile: undefined;
 };
 

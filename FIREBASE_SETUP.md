@@ -23,3 +23,35 @@ service cloud.firestore {
 ```
 
 Uygulamada kullanıcı kaydı ve girişi Profil sekmesinden yapılır. Giriş yapan kullanıcının gezi planları `users/{uid}/plannedPlaces` koleksiyonunda tutulur; ekleme, listeleme, tamamlandı işaretleme ve silme işlemleri bu koleksiyonda çalışır.
+
+## Akış medya ayarları
+
+Fotoğraf ve videoların tüm kullanıcılar arasında paylaşılması için Firebase Console'da Cloud Storage'ı etkinleştir ve `.env.local` içindeki `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET` değerini proje bucket adresiyle doldur. Ardından Storage Rules'a şu kuralları ekle:
+
+```text
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /posts/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size < 100 * 1024 * 1024
+        && request.resource.contentType.matches('(image|video)/.*');
+    }
+  }
+}
+```
+
+Mevcut Firestore rules bloğunun içine (son `}` kapanışından önce) akış koleksiyonu için şu eşleşmeyi ekle:
+
+```text
+match /posts/{postId} {
+  allow read: if true;
+  allow create: if request.auth != null
+    && request.resource.data.userId == request.auth.uid
+    && request.resource.data.mediaType in ['image', 'video'];
+  allow update, delete: if request.auth != null
+    && resource.data.userId == request.auth.uid;
+}
+```

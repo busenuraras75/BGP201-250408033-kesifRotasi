@@ -14,7 +14,8 @@
           "cameraPermission": "Keşif Rotası, ziyaret fotoğrafı çekebilmek için kamerana erişmek istiyor.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-video"
     ],
     "ios": {
       "supportsTablet": true
