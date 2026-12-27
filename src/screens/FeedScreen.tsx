@@ -6,6 +6,26 @@ import { COLORS, FONT_SIZE } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
 import { createSocialPost, subscribeToSocialFeed, type SocialPost } from '../services/socialFeed';
 
+const COPY = {
+  title: 'Ke\u015fif ak\u0131\u015f\u0131',
+  subtitle: 'Gezdi\u011fin yerlerden foto\u011fraf ve k\u0131sa videolar payla\u015f.',
+  loginTitle: 'Giri\u015f gerekli',
+  loginMessage: 'Foto\u011fraf veya video payla\u015fmak i\u00e7in Profil sekmesinden giri\u015f yap.',
+  permissionTitle: '\u0130zin gerekli',
+  permissionMessage: 'Payla\u015f\u0131m se\u00e7mek i\u00e7in galeri eri\u015fim izni vermelisin.',
+  uploadErrorTitle: 'Payla\u015f\u0131m yap\u0131lamad\u0131',
+  uploadErrorMessage: 'Medya y\u00fcklenemedi. Ba\u011flant\u0131n\u0131 ve Firebase Storage ayarlar\u0131n\u0131 kontrol edip yeniden dene.',
+  changeMedia: 'Medyay\u0131 de\u011fi\u015ftir',
+  chooseMedia: '+ Foto\u011fraf veya video ekle',
+  captionPlaceholder: 'Bu ke\u015ffi anlat...',
+  share: 'Payla\u015f',
+  selectHint: 'Payla\u015fmak i\u00e7in galerinden bir foto\u011fraf veya video se\u00e7.',
+  signInHint: 'Ak\u0131\u015f\u0131 g\u00f6rebilirsin. Payla\u015f\u0131m yapmak i\u00e7in Profil sekmesinden giri\u015f yap.',
+  feedError: 'Ak\u0131\u015f y\u00fcklenemedi. Firebase Firestore ve Storage ayarlar\u0131n\u0131 kontrol et.',
+  emptyTitle: 'Hen\u00fcz payla\u015f\u0131m yok',
+  emptyHint: '\u0130lk ke\u015fif foto\u011fraf\u0131n\u0131 veya videonu payla\u015f.',
+} as const;
+
 function FeedVideo({ uri }: { uri: string }) {
   const player = useVideoPlayer(uri, (instance) => { instance.loop = false; });
   return <VideoView player={player} style={styles.media} contentFit="cover" nativeControls />;
@@ -22,13 +42,16 @@ export default function FeedScreen() {
 
   useEffect(() => {
     if (!isConfigured) return undefined;
-    return subscribeToSocialFeed((items) => { setPosts(items); setLoading(false); setError(false); }, () => { setLoading(false); setError(true); });
+    return subscribeToSocialFeed(
+      (items) => { setPosts(items); setLoading(false); setError(false); },
+      () => { setLoading(false); setError(true); },
+    );
   }, [isConfigured]);
 
   async function chooseMedia() {
-    if (!user) { Alert.alert('GiriÅŸ gerekli', 'FotoÄŸraf veya video paylaÅŸmak iÃ§in Profil sekmesinden giriÅŸ yap.'); return; }
+    if (!user) { Alert.alert(COPY.loginTitle, COPY.loginMessage); return; }
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) { Alert.alert('Ä°zin gerekli', 'PaylaÅŸÄ±m seÃ§mek iÃ§in galeri izni vermelisin.'); return; }
+    if (!permission.granted) { Alert.alert(COPY.permissionTitle, COPY.permissionMessage); return; }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], quality: 0.8, videoMaxDuration: 60 });
     if (!result.canceled) setAsset(result.assets[0] ?? null);
   }
@@ -39,10 +62,13 @@ export default function FeedScreen() {
     try {
       const mediaType = asset.type === 'video' ? 'video' : 'image';
       await createSocialPost({ uri: asset.uri, mimeType: asset.mimeType ?? '', mediaType, caption, userId: user.uid, authorName: user.displayName?.trim() || user.email?.split('@')[0] || 'Gezgin' });
-      setAsset(null); setCaption('');
+      setAsset(null);
+      setCaption('');
     } catch {
-      Alert.alert('PaylaÅŸÄ±m yapÄ±lamadÄ±', 'Medya yÃ¼klenemedi. Firebase Storage ayarlarÄ±nÄ± ve baÄŸlantÄ±nÄ± kontrol edip tekrar dene.');
-    } finally { setSubmitting(false); }
+      Alert.alert(COPY.uploadErrorTitle, COPY.uploadErrorMessage);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return <FlatList
@@ -51,24 +77,35 @@ export default function FeedScreen() {
     data={posts}
     keyExtractor={(item) => item.id}
     ListHeaderComponent={<View>
-      <Text style={styles.title}>Gezginlerin paylaÅŸÄ±mlarÄ±</Text>
-      <Text style={styles.subtitle}>KeÅŸfettiÄŸin yerlerden fotoÄŸraf ve kÄ±sa videolar paylaÅŸ.</Text>
+      <Text style={styles.title}>{COPY.title}</Text>
+      <Text style={styles.subtitle}>{COPY.subtitle}</Text>
       {user ? <View style={styles.composer}>
-        <Pressable onPress={() => void chooseMedia()} style={styles.chooseButton} accessibilityRole="button"><Text style={styles.chooseText}>{asset ? 'MedyayÄ± deÄŸiÅŸtir' : 'ï¼‹ FotoÄŸraf veya video seÃ§'}</Text></Pressable>
-        {asset ? <View style={styles.previewWrap}>{asset.type === 'video' ? <FeedVideo uri={asset.uri} /> : <Image source={{ uri: asset.uri }} style={styles.media} />}
-          <TextInput value={caption} onChangeText={setCaption} placeholder="Bu keÅŸfi anlat..." placeholderTextColor={COLORS.muted} style={styles.captionInput} maxLength={240} />
-          <Pressable onPress={() => void publish()} disabled={submitting} style={[styles.publishButton, submitting && styles.disabled]} accessibilityRole="button">{submitting ? <ActivityIndicator color={COLORS.surface} /> : <Text style={styles.publishText}>AkÄ±ÅŸta paylaÅŸ</Text>}</Pressable>
-        </View> : <Text style={styles.helper}>PaylaÅŸÄ±m oluÅŸturmak iÃ§in galerinden bir fotoÄŸraf ya da video seÃ§.</Text>}
-      </View> : <View style={styles.loginHint}><Text style={styles.helper}>AkÄ±ÅŸÄ± gÃ¶rebilirsin. PaylaÅŸÄ±m yapmak iÃ§in Profil sekmesinden giriÅŸ yap.</Text></View>}
+        <Pressable onPress={() => void chooseMedia()} style={styles.chooseButton} accessibilityRole="button">
+          <Text style={styles.chooseText}>{asset ? COPY.changeMedia : COPY.chooseMedia}</Text>
+        </Pressable>
+        {asset ? <View style={styles.previewWrap}>
+          {asset.type === 'video' ? <FeedVideo uri={asset.uri} /> : <Image source={{ uri: asset.uri }} style={styles.media} />}
+          <TextInput value={caption} onChangeText={setCaption} placeholder={COPY.captionPlaceholder} placeholderTextColor={COLORS.muted} style={styles.captionInput} maxLength={240} />
+          <Pressable onPress={() => void publish()} disabled={submitting} style={[styles.publishButton, submitting && styles.disabled]} accessibilityRole="button">
+            {submitting ? <ActivityIndicator color={COLORS.surface} /> : <Text style={styles.publishText}>{COPY.share}</Text>}
+          </Pressable>
+        </View> : <Text style={styles.helper}>{COPY.selectHint}</Text>}
+      </View> : <View style={styles.loginHint}><Text style={styles.helper}>{COPY.signInHint}</Text></View>}
       {loading ? <ActivityIndicator color={COLORS.primary} style={styles.loader} /> : undefined}
-      {error ? <Text style={styles.empty}>AkÄ±ÅŸ yÃ¼klenemedi. Firebase Firestore ve Storage ayarlarÄ±nÄ± kontrol et.</Text> : undefined}
+      {error ? <Text style={styles.empty}>{COPY.feedError}</Text> : undefined}
     </View>}
     renderItem={({ item }) => <View style={styles.post}>
-      <View style={styles.postHeader}><View style={styles.avatar}><Text style={styles.avatarText}>{item.authorName.charAt(0).toLocaleUpperCase('tr-TR')}</Text></View><Text style={styles.author}>{item.authorName}</Text></View>
+      <View style={styles.postHeader}>
+        <View style={styles.avatar}><Text style={styles.avatarText}>{item.authorName.charAt(0).toLocaleUpperCase('tr-TR')}</Text></View>
+        <Text style={styles.author}>{item.authorName}</Text>
+      </View>
       {item.mediaType === 'video' ? <FeedVideo uri={item.mediaUrl} /> : <Image source={{ uri: item.mediaUrl }} style={styles.media} resizeMode="cover" />}
       {item.caption ? <Text style={styles.postCaption}>{item.caption}</Text> : undefined}
     </View>}
-    ListEmptyComponent={!loading && !error ? <View style={styles.emptyCard}><Text style={styles.emptyTitle}>AkÄ±ÅŸ henÃ¼z boÅŸ</Text><Text style={styles.helper}>Ä°lk keÅŸif fotoÄŸrafÄ±nÄ± veya videosunu sen paylaÅŸ.</Text></View> : undefined}
+    ListEmptyComponent={!loading && !error ? <View style={styles.emptyCard}>
+      <Text style={styles.emptyTitle}>{COPY.emptyTitle}</Text>
+      <Text style={styles.helper}>{COPY.emptyHint}</Text>
+    </View> : undefined}
     showsVerticalScrollIndicator={false}
   />;
 }
