@@ -55,3 +55,11 @@ match /posts/{postId} {
     && resource.data.userId == request.auth.uid;
 }
 ```
+
+## Deploying Firebase Rules
+
+This project now includes the Firestore and Storage rules in `firestore.rules` and `storage.rules`, plus Firebase CLI configuration. After signing in to Firebase CLI, deploy both rules with:
+
+```sh
+npx firebase-tools deploy --only firestore:rules,storage
+```
