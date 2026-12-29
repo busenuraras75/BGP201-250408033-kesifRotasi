@@ -111,6 +111,15 @@ export default function HomeScreen({ navigation }: Props) {
           </Pressable>
         </View>
 
+        <Pressable onPress={() => navigation.navigate('ProvinceDirectory')} accessibilityRole="button" style={styles.directoryButton}>
+          <Text style={styles.directoryIcon}>⌖</Text>
+          <View style={styles.directoryCopy}>
+            <Text style={styles.directoryTitle}>81 ilin tamamını keşfet</Text>
+            <Text style={styles.directoryDescription}>Şehir rehberini aç · il seçerek çevresindeki yerleri bul</Text>
+          </View>
+          <Text style={styles.directoryArrow}>›</Text>
+        </Pressable>
+
         {isSearchingCities ? (
           <View style={styles.searchStatus}><ActivityIndicator color={COLORS.primary} /><Text style={styles.searchStatusText}>Şehir aranıyor…</Text></View>
         ) : visibleCities.length > 0 ? (
@@ -189,6 +198,12 @@ const styles = StyleSheet.create({
   sectionTitle: { color: COLORS.text, fontSize: FONT_SIZE.subtitle, fontWeight: '800' },
   sectionSubtitle: { marginTop: 4, color: COLORS.muted, fontSize: FONT_SIZE.small },
   sectionLink: { color: COLORS.primary, fontSize: FONT_SIZE.small, fontWeight: '700' },
+  directoryButton: { minHeight: 68, flexDirection: 'row', alignItems: 'center', marginBottom: 14, paddingHorizontal: 14, borderRadius: 17, backgroundColor: COLORS.surface },
+  directoryIcon: { color: COLORS.primary, fontSize: 27 },
+  directoryCopy: { flex: 1, marginLeft: 10 },
+  directoryTitle: { color: COLORS.text, fontSize: FONT_SIZE.body, fontWeight: '800' },
+  directoryDescription: { marginTop: 3, color: COLORS.muted, fontSize: 11 },
+  directoryArrow: { color: COLORS.primary, fontSize: 25 },
   cityList: { paddingRight: 22, gap: 11 },
   cityCard: { width: 210, minHeight: 136, justifyContent: 'space-between', padding: 15, borderRadius: 19 },
   cityCardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

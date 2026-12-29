@@ -27,7 +27,7 @@ export default function AddPlaceScreen({ navigation }: Props) {
   const [category, setCategory] = useState('');
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<PlaceFormErrors>({});
-  const { addPlannedPlace } = useSavedPlaces();
+  const { addPlannedPlace, plannedPlaces } = useSavedPlaces();
   const { user, isConfigured } = useAuth();
 
   async function handleSubmit() {
@@ -36,6 +36,18 @@ export default function AddPlaceScreen({ navigation }: Props) {
     if (Object.keys(nextErrors).length > 0) {
       if (nextErrors.name) nameInputRef.current?.focus();
       else if (nextErrors.cityName) cityInputRef.current?.focus();
+      return;
+    }
+
+    const normalizedName = name.trim().toLocaleLowerCase('tr-TR');
+    const normalizedCity = cityName.trim().toLocaleLowerCase('tr-TR');
+    const alreadyPlanned = plannedPlaces.some((place) =>
+      place.name.trim().toLocaleLowerCase('tr-TR') === normalizedName &&
+      place.cityName.trim().toLocaleLowerCase('tr-TR') === normalizedCity,
+    );
+    if (alreadyPlanned) {
+      setErrors((current) => ({ ...current, name: 'Bu yer bu şehir için gezi planında zaten var.' }));
+      nameInputRef.current?.focus();
       return;
     }
 

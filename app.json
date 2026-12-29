@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "kesif-rotasi",
+    "name": "Keşif Rotası",
     "slug": "kesif-rotasi",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/kesif-rotasi-icon.png",
     "userInterfaceStyle": "light",
     "plugins": [
       [
@@ -18,19 +18,24 @@
       "expo-video"
     ],
     "ios": {
+      "bundleIdentifier": "com.kesifrotasi.mobile",
       "supportsTablet": true
     },
     "android": {
+      "package": "com.kesifrotasi.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#102A43",
+        "foregroundImage": "./assets/kesif-rotasi-icon.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "bdb7e11e-ca4b-4ac3-9c07-e2e73fb6db5e"
+      }
     }
   }
 }

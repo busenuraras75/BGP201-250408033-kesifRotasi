@@ -48,6 +48,7 @@ export default function PlacesScreen({ navigation, route }: Props) {
         if (!isActive) return;
         setPlaces(getDemoPlaces(route.params.cityName));
         setIsDemoData(true);
+        setHasError(true);
       })
       .finally(() => { if (isActive) setIsLoading(false); });
     return () => { isActive = false; };
@@ -83,6 +84,7 @@ export default function PlacesScreen({ navigation, route }: Props) {
       ListHeaderComponent={
         <View>
           <Text style={styles.intro}>{route.params.cityName} çevresinde keşfedebileceğin yerler</Text>
+          <Text style={styles.coverageNote}>Önce OpenStreetMap il sınırı içindeki kayıtlar aranır; sınır bulunamazsa 25 km çevre yedeği kullanılır. Kaynakta olmayan yerler listelenmeyebilir.</Text>
           <View style={styles.searchBox}>
             <Text style={styles.searchIcon}>⌕</Text>
             <TextInput
@@ -106,6 +108,7 @@ export default function PlacesScreen({ navigation, route }: Props) {
           </View>
           <Text style={styles.resultCount}>{isLoading ? 'Yerler yükleniyor…' : `${visibleCount} yer bulundu`}</Text>
           {isDemoData ? <Text style={styles.demoNotice}>Bağlantı beklenirken demo yerleri gösteriliyor.</Text> : null}
+          {!isLoading && !isDemoData && places.length >= 1000 ? <Text style={styles.demoNotice}>İlk 1.000 kayıt gösteriliyor. Sonuçları daraltmak için kategori filtresi veya aramayı kullan.</Text> : null}
           {isLoading ? <View style={styles.statusBox}><ActivityIndicator color={COLORS.primary} /><Text style={styles.statusText}>Yakındaki yerler aranıyor…</Text></View> : null}
           {hasError ? (
             <View style={styles.emptyBox}>
@@ -148,6 +151,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
   content: { padding: 20, paddingBottom: 32 },
   intro: { marginBottom: 16, color: COLORS.muted, fontSize: FONT_SIZE.body },
+  coverageNote: { marginTop: -8, marginBottom: 14, color: COLORS.muted, fontSize: 11, lineHeight: 16 },
   searchBox: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, borderWidth: 1, borderColor: COLORS.border, borderRadius: 15, backgroundColor: COLORS.surface },
   searchIcon: { marginRight: 8, color: COLORS.primary, fontSize: 26 },
   searchInput: { flex: 1, paddingVertical: 12, color: COLORS.text, fontSize: FONT_SIZE.body },

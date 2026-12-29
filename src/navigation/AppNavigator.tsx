@@ -4,6 +4,7 @@ import { COLORS } from '../constants/theme';
 import AddPlaceScreen from '../screens/AddPlaceScreen';
 import PlaceDetailScreen from '../screens/PlaceDetailScreen';
 import PlacesScreen from '../screens/PlacesScreen';
+import ProvinceDirectoryScreen from '../screens/ProvinceDirectoryScreen';
 import type { RootStackParamList } from './types';
 import TabNavigator from './TabNavigator';
 
@@ -27,6 +28,7 @@ export default function AppNavigator() {
           component={PlacesScreen}
           options={({ route }) => ({ title: route.params.cityName })}
         />
+        <Stack.Screen name="ProvinceDirectory" component={ProvinceDirectoryScreen} options={{ title: '81 ilin rehberi' }} />
         <Stack.Screen
           name="PlaceDetail"
           component={PlaceDetailScreen}
