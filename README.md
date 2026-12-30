@@ -46,7 +46,7 @@ Aşağıdaki ekran görüntüleri `docs/screenshots/` klasöründe yer alır.
 
 ## Sunum videosu
 
-Uygulama tanıtım kaydı [docs/kesif-rotasi-demo.mp4](docs/kesif-rotasi-demo.mp4) dosyasındadır.
+2 dakika 43 saniyelik uygulama tanıtım videosu [docs/kesif-rotasi-demo.mp4](docs/kesif-rotasi-demo.mp4) dosyasındadır.
 
 ## Kurulum ve çalıştırma
 
