@@ -46,7 +46,7 @@ Aşağıdaki ekran görüntüleri `docs/screenshots/` klasöründe yer alır.
 
 ## Sunum videosu
 
-Hazır sunum videosu henüz bu çalışma alanında bulunamadı. Video dosyası `docs/` içine eklendiğinde buraya dosya bağlantısı, dışarıdan izlenebilen bir video bağlantısı eklendiğinde ise URL yazılmalıdır.
+Uygulama tanıtım kaydı [docs/kesif-rotasi-demo.mp4](docs/kesif-rotasi-demo.mp4) dosyasındadır.
 
 ## Kurulum ve çalıştırma
 
