@@ -26,23 +26,26 @@ Türkiye'de şehir ve gezi noktalarını keşfetmek, hava durumunu görüntülem
 
 ## Ekran görüntüleri
 
-Aşağıdaki ekran görüntüleri `docs/screenshots/` klasöründe yer alır.
+Önizlemelere tıklayarak görselleri tam boyutlu açabilirsiniz.
 
-![Keşfet ekranı](docs/screenshots/01-kesfet.jpeg)
-
-![Gezi planım ekranı](docs/screenshots/02-planim.jpeg)
-
-![Yer ayrıntısı ekranı](docs/screenshots/03-yer-detay.jpeg)
-
-![Favoriler ekranı](docs/screenshots/04-favoriler.jpeg)
-
-![Keşif akışı video kartı](docs/screenshots/05-akis-video-karti.jpeg)
-
-![Uygulama açılış ekranı](docs/screenshots/06-acilis.jpeg)
-
-![Profil ekranı](docs/screenshots/07-profil.jpeg)
-
-![Keşif akışındaki fotoğraf paylaşımları](docs/screenshots/08-akis-fotograflari.jpeg)
+<table>
+  <tr>
+    <td align="center"><a href="docs/screenshots/01-kesfet.jpeg"><img src="docs/screenshots/01-kesfet.jpeg" width="180" alt="Keşfet ekranı" /></a><br />Keşfet</td>
+    <td align="center"><a href="docs/screenshots/02-planim.jpeg"><img src="docs/screenshots/02-planim.jpeg" width="180" alt="Gezi planım ekranı" /></a><br />Gezi planım</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/03-yer-detay.jpeg"><img src="docs/screenshots/03-yer-detay.jpeg" width="180" alt="Yer ayrıntısı ekranı" /></a><br />Yer ayrıntısı</td>
+    <td align="center"><a href="docs/screenshots/04-favoriler.jpeg"><img src="docs/screenshots/04-favoriler.jpeg" width="180" alt="Favoriler ekranı" /></a><br />Favoriler</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/05-akis-video-karti.jpeg"><img src="docs/screenshots/05-akis-video-karti.jpeg" width="180" alt="Keşif akışı video kartı" /></a><br />Keşif akışı</td>
+    <td align="center"><a href="docs/screenshots/06-acilis.jpeg"><img src="docs/screenshots/06-acilis.jpeg" width="180" alt="Uygulama açılış ekranı" /></a><br />Açılış</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/07-profil.jpeg"><img src="docs/screenshots/07-profil.jpeg" width="180" alt="Profil ekranı" /></a><br />Profil</td>
+    <td align="center"><a href="docs/screenshots/08-akis-fotograflari.jpeg"><img src="docs/screenshots/08-akis-fotograflari.jpeg" width="180" alt="Keşif akışındaki fotoğraf paylaşımları" /></a><br />Akış fotoğrafları</td>
+  </tr>
+</table>
 
 ## Sunum videosu
 
